@@ -66,14 +66,14 @@ const headingLink = {
 
 const components: Components = {
   h1: ({ children }) => (
-    <h1 className="mt-8 mb-4 font-sans text-4xl leading-[1.15] font-semibold tracking-[-0.01em]">
+    <h1 className="mt-8 mb-4 max-w-[68ch] font-sans text-[28px] leading-[1.15] font-semibold tracking-[-0.01em] sm:text-4xl">
       {children}
     </h1>
   ),
   h2: ({ children, id }) => (
     <h2
       id={id}
-      className="group mt-10 mb-4 scroll-mt-20 font-sans text-[26px] leading-[1.25] font-semibold tracking-[-0.01em]"
+      className="group mt-[2em] mb-[0.6em] max-w-[68ch] scroll-mt-24 font-sans text-[26px] leading-[1.25] font-semibold tracking-[-0.01em]"
     >
       {children}
     </h2>
@@ -81,7 +81,7 @@ const components: Components = {
   h3: ({ children, id }) => (
     <h3
       id={id}
-      className="group mt-8 mb-3 scroll-mt-20 font-sans text-xl leading-[1.35] font-semibold tracking-[-0.01em]"
+      className="group mt-[2em] mb-[0.6em] max-w-[68ch] scroll-mt-24 font-sans text-xl leading-[1.35] font-semibold tracking-[-0.01em]"
     >
       {children}
     </h3>
@@ -89,19 +89,21 @@ const components: Components = {
   h4: ({ children, id }) => (
     <h4
       id={id}
-      className="group mt-6 mb-2 scroll-mt-20 font-sans text-lg leading-snug font-semibold"
+      className="group mt-[2em] mb-[0.6em] max-w-[68ch] scroll-mt-24 font-sans text-lg leading-snug font-semibold"
     >
       {children}
     </h4>
   ),
-  p: ({ children }) => <p className="my-[1.1em] leading-[1.7]">{children}</p>,
+  p: ({ children }) => (
+    <p className="my-[1.1em] max-w-[68ch] leading-[1.7]">{children}</p>
+  ),
   ul: ({ children }) => (
-    <ul className="my-4 list-disc space-y-2 pl-6 marker:text-muted-foreground">
+    <ul className="my-4 max-w-[68ch] list-disc space-y-2 pl-6 marker:text-muted-foreground">
       {children}
     </ul>
   ),
   ol: ({ children }) => (
-    <ol className="my-4 list-decimal space-y-2 pl-6 marker:text-muted-foreground">
+    <ol className="my-4 max-w-[68ch] list-decimal space-y-2 pl-6 marker:text-muted-foreground">
       {children}
     </ol>
   ),
@@ -147,26 +149,26 @@ const components: Components = {
       src={src}
       alt={alt ?? ""}
       loading="lazy"
-      className="my-6 max-w-full rounded-lg border"
+      className="my-6 h-auto max-w-full rounded-xl border"
     />
   ),
   table: ({ children }) => (
-    <div className="my-6 overflow-x-auto rounded-lg border">
-      <table className="w-full border-collapse font-sans text-sm [&_tr:last-child_td]:border-b-0">
+    <div className="my-6 max-w-full overflow-x-auto rounded-xl border">
+      <table className="w-full min-w-[560px] border-collapse font-sans text-sm [&_tr:last-child_td]:border-b-0">
         {children}
       </table>
     </div>
   ),
   th: ({ children }) => (
-    <th className="border-b bg-muted/50 px-4 py-2 text-left font-semibold">
+    <th className="border-b bg-muted px-4 py-3 text-left text-[13px] font-medium text-muted-foreground">
       {children}
     </th>
   ),
   td: ({ children }) => (
-    <td className="border-b px-4 py-2 align-top">{children}</td>
+    <td className="border-b px-4 py-3 align-top">{children}</td>
   ),
   blockquote: ({ children }) => (
-    <blockquote className="my-6 rounded-r-lg border-l-4 border-primary/60 bg-muted/40 px-4 py-3 [&>p]:my-2">
+    <blockquote className="my-6 max-w-[68ch] rounded-xl border bg-muted px-4 py-3 [&>p]:my-2">
       {children}
     </blockquote>
   ),
@@ -178,7 +180,7 @@ const components: Components = {
       return <code className={className}>{children}</code>;
     }
     return (
-      <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-[0.85em]">
+      <code className="rounded-md bg-muted px-1.5 py-0.5 font-mono text-[0.875em] break-words">
         {children}
       </code>
     );

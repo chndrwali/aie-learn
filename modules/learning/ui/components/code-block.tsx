@@ -32,15 +32,15 @@ export function CodeBlock({
   };
 
   return (
-    <div ref={ref} className="my-6 overflow-hidden rounded-lg border">
-      <div className="flex items-center justify-between gap-2 border-b bg-muted px-3 py-1.5">
+    <div ref={ref} className="my-6 max-w-full overflow-hidden rounded-xl border bg-code-background">
+      <div className="flex items-center justify-between gap-2 border-b px-4 py-1">
         <span className="font-mono text-xs text-muted-foreground">
           {language}
         </span>
         <Button
           variant="ghost"
           size="sm"
-          className="h-8 gap-1.5 px-2 text-xs"
+          className="h-10 cursor-pointer gap-1.5 rounded-lg px-2 font-sans text-[13px]"
           onClick={copy}
           aria-label="Salin kode"
         >
@@ -49,10 +49,10 @@ export function CodeBlock({
           ) : (
             <Copy className="size-3.5" />
           )}
-          {copied ? "Disalin" : "Salin"}
+          {copied ? "Tersalin" : "Salin"}
         </Button>
       </div>
-      <pre className="overflow-x-auto bg-muted/40 p-4 font-mono text-sm leading-[1.6]">
+      <pre className="max-w-full overflow-x-auto p-4 font-mono text-[13.5px] leading-[1.6]">
         {children}
       </pre>
     </div>

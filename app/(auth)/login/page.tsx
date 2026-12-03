@@ -1,8 +1,8 @@
 import { AuthForm } from "@/modules/auth/ui/form";
 
 export const metadata = {
-  title: "Login",
-  description: "Login to your account",
+  title: "Masuk",
+  description: "Masuk ke AIE Learn untuk membuka materi.",
   robots: { index: false, follow: false },
 };
 
@@ -13,14 +13,5 @@ export default async function LoginPage({
 }) {
   const { callbackURL } = await searchParams;
 
-  return (
-    <div className="w-full flex flex-col items-center justify-center">
-      {callbackURL && (
-        <p className="mb-4 text-sm text-muted-foreground">
-          Masuk untuk membuka materi.
-        </p>
-      )}
-      <AuthForm variant="login" callbackURL={callbackURL} />
-    </div>
-  );
+  return <AuthForm variant="login" callbackURL={callbackURL} />;
 }

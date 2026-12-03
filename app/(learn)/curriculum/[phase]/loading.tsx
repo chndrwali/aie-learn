@@ -3,7 +3,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 /** Loading halaman fase: skeleton header + daftar. */
 export default function PhaseLoading() {
   return (
-    <div className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-6">
+    <div className="mx-auto w-full max-w-[1200px] px-4 py-8 sm:px-6 lg:px-8">
       <Skeleton className="h-4 w-16" />
       <Skeleton className="mt-2 h-8 w-72" />
       <Skeleton className="mt-2 h-4 w-full max-w-md" />

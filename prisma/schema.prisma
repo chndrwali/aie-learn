@@ -28,6 +28,7 @@ model User {
 
   lessonProgress LessonProgress[]
   notes          Note[]
+  bookmarks      Bookmark[]
 
   role       String?
   banned     Boolean?  @default(false)
@@ -155,6 +156,7 @@ model Lesson {
   isActive         Boolean     @default(true)
   progress         LessonProgress[]
   notes            Note[]
+  bookmarks        Bookmark[]
   createdAt        DateTime    @default(now())
   updatedAt        DateTime    @updatedAt
 
@@ -193,6 +195,19 @@ model Note {
 
   @@unique([userId, lessonId])
   @@map("note")
+}
+
+model Bookmark {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lessonId  String
+  lesson    Lesson   @relation(fields: [lessonId], references: [id], onDelete: Restrict)
+  createdAt DateTime @default(now())
+
+  @@unique([userId, lessonId])
+  @@index([userId, createdAt(sort: Desc)])
+  @@map("bookmark")
 }
 
 model ContentSync {

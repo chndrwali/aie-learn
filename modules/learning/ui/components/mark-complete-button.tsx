@@ -4,7 +4,6 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { inferRouterOutputs } from "@trpc/server";
 import { Check, Undo2 } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { useTRPC } from "@/trpc/client";
@@ -29,7 +28,8 @@ type RouterOutput = inferRouterOutputs<AppRouter>;
 export function MarkCompleteButton({
   lessonId,
   phaseSlug,
-  status: initialStatus,
+  status,
+  onStatusChange,
   next,
   onMarkedLast,
   onUnmarked,
@@ -37,6 +37,7 @@ export function MarkCompleteButton({
   lessonId: string;
   phaseSlug: string;
   status: LessonStatus;
+  onStatusChange?: (status: LessonStatus) => void;
   next: FooterNavLesson | null;
   onMarkedLast?: () => void;
   onUnmarked?: () => void;
@@ -44,7 +45,7 @@ export function MarkCompleteButton({
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const router = useRouter();
-  const [status, setStatus] = useState<LessonStatus>(initialStatus);
+  const setStatus = (nextStatus: LessonStatus) => onStatusChange?.(nextStatus);
 
   const syllabusKey = trpc.lesson.syllabus.queryOptions({
     phaseSlug,
@@ -187,7 +188,7 @@ export function MarkCompleteButton({
         toast.error("Gagal menyimpan. Coba lagi.");
       },
       onSuccess: () => {
-        toast.success("Tanda selesai dibatalkan");
+        toast.success("Status selesai dibatalkan");
         onUnmarked?.();
       },
       onSettled: invalidateAll,
@@ -202,7 +203,7 @@ export function MarkCompleteButton({
         variant="secondary"
         disabled={pending}
         onClick={() => unmark.mutate({ lessonId })}
-        className="min-w-0 flex-1 justify-center"
+        className="h-11 min-w-0 flex-1 cursor-pointer justify-center rounded-lg px-3 sm:h-10 sm:flex-none sm:px-4"
       >
         <Undo2 className="size-4 shrink-0" />
         <span className="truncate">Batalkan selesai</span>
@@ -214,7 +215,7 @@ export function MarkCompleteButton({
     <Button
       disabled={pending}
       onClick={() => mark.mutate({ lessonId })}
-      className="min-w-0 flex-1 justify-center"
+      className="h-11 min-w-0 flex-1 cursor-pointer justify-center rounded-lg px-3 sm:h-10 sm:flex-none sm:px-4"
     >
       <Check className="size-4 shrink-0" />
       <span className="truncate">Selesai dan lanjut</span>

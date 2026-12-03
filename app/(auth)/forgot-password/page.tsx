@@ -1,9 +1,9 @@
-import { Metadata } from "next";
 import { ForgotPasswordForm } from "@/modules/auth/ui/form/forgot-password-form";
+import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Forgot Password",
-  description: "Reset your password for the portfolio admin panel.",
+  title: "Lupa password",
+  description: "Minta tautan untuk membuat password baru AIE Learn.",
   robots: { index: false, follow: false },
 };
 

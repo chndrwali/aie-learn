@@ -23,7 +23,7 @@ export default async function PhasePage({
 
   return (
     <HydrateClient>
-      <div className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-6">
+      <div className="mx-auto w-full max-w-[1200px] px-4 py-8 sm:px-6 lg:px-8">
         <PhaseDetail phaseSlug={phase} />
       </div>
     </HydrateClient>

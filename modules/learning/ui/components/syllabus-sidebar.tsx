@@ -42,16 +42,16 @@ export function SyllabusSidebar({
   const list = (
     <nav aria-label="Daftar materi fase ini">
       <p className="font-sans text-sm font-semibold">{data.phase.title}</p>
-      <p className="mt-0.5 font-sans text-xs text-muted-foreground">
+      <p className="mt-0.5 font-sans text-[13px] tabular-nums text-muted-foreground">
         Fase {data.phase.number}
       </p>
-      <p className="mt-3 mb-1.5 font-sans text-xs text-muted-foreground">
+      <p className="mt-3 mb-1.5 font-sans text-[13px] tabular-nums text-muted-foreground">
         {completed} dari {total} selesai
       </p>
       <Progress
         value={percent}
-        aria-label={`Progres fase: ${completed} dari ${total} selesai`}
-        className="mb-4"
+        aria-label={`Progress fase: ${completed} dari ${total} selesai`}
+        className="mb-4 h-1.5 bg-muted"
       />
       <ul className="space-y-1">
         {data.lessons.map((lesson) => {
@@ -62,16 +62,16 @@ export function SyllabusSidebar({
                 href={`/learn/${phaseSlug}/${lesson.slug}`}
                 aria-current={isActive ? "page" : undefined}
                 onClick={() => setOpen(false)}
-                className={`flex items-start gap-2 rounded-md px-2 py-1.5 font-sans text-sm ${
+                className={`flex min-h-11 items-start gap-2 rounded-lg px-2 py-2 font-sans text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset lg:min-h-0 ${
                   isActive
-                    ? "bg-sidebar-accent font-medium text-sidebar-accent-foreground"
-                    : "text-muted-foreground hover:bg-sidebar-accent/60 hover:text-foreground"
+                    ? "bg-accent font-medium text-accent-foreground"
+                    : "text-muted-foreground hover:bg-muted hover:text-foreground"
                 }`}
               >
                 <span className="mt-0.5 flex shrink-0">
                   <ProgressMark status={lesson.status} />
                 </span>
-                <span className="shrink-0 font-mono text-xs leading-5">
+                <span className="shrink-0 font-sans text-[13px] leading-5 tabular-nums">
                   {String(lesson.number).padStart(2, "0")}
                 </span>
                 <span className="min-w-0">{lesson.title}</span>
@@ -86,19 +86,19 @@ export function SyllabusSidebar({
   return (
     <>
       <aside className="hidden w-[260px] shrink-0 lg:block">
-        <div className="sticky top-16 h-[calc(100svh-4rem)] overflow-y-auto border-r px-4 py-6">
+        <div className="sticky top-14 h-[calc(100svh-3.5rem)] overflow-y-auto border-r px-4 py-6">
           {list}
         </div>
       </aside>
       <div className="px-4 pt-4 lg:hidden">
         <Sheet open={open} onOpenChange={setOpen}>
           <SheetTrigger asChild>
-            <Button variant="outline" className="w-full justify-start gap-2">
+            <Button variant="outline" className="h-11 w-full cursor-pointer justify-start gap-2 rounded-lg border-input shadow-none">
               <List className="size-4" />
               Daftar materi
             </Button>
           </SheetTrigger>
-          <SheetContent side="left" className="w-[300px] overflow-y-auto">
+          <SheetContent side="left" className="w-[min(85vw,320px)] overflow-y-auto">
             <SheetHeader>
               <SheetTitle className="text-left font-sans">
                 {data.phase.title}

@@ -1,39 +1,32 @@
 "use client";
 
-import { useForm } from "react-hook-form";
-import {
-  LoginFormValues,
-  loginSchema,
-  RegisterFormValues,
-  registerSchema,
-} from "@/lib/form-schema";
-import { getSafeCallbackUrl } from "@/lib/safe-redirect";
-import { signIn, signUp } from "@/lib/auth-client";
-import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { PasswordInput } from "@/components/custom/password-input";
+import { Button } from "@/components/ui/button";
 import {
   Form,
   FormControl,
+  FormDescription,
   FormField,
   FormItem,
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { Alert, AlertDescription } from "@/components/ui/alert";
-import { PasswordInput } from "@/components/custom/password-input";
-import Link from "next/link";
 import { Spinner } from "@/components/ui/spinner";
-import { appToast } from "@/components/custom/app-toast";
+import { signIn, signUp } from "@/lib/auth-client";
+import type { LoginFormValues, RegisterFormValues } from "@/lib/form-schema";
+import { getSafeCallbackUrl } from "@/lib/safe-redirect";
+import {
+  loginFormSchema,
+  mapAuthServerError,
+  registerFormSchema,
+} from "@/modules/auth/ui/form/form-schema";
 import { zodResolver } from "@hookform/resolvers/zod";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { useForm } from "react-hook-form";
+import { toast } from "sonner";
 
 type AuthFormProps = {
   variant: "login" | "register";
@@ -42,31 +35,27 @@ type AuthFormProps = {
   callbackURL?: string;
 };
 
-// ────────────────────────────────────────────
-// Config per variant
-// ────────────────────────────────────────────
 const variantConfig = {
   login: {
-    title: "SIGN IN TO YOUR ACCOUNT",
-    description: "Enter your email and password to access the app",
-    submitLabel: "Sign In",
-    footerText: "Don't have an account?",
-    footerLinkText: "Register now",
+    title: "Masuk",
+    description: "Masuk untuk membuka materi.",
+    submitLabel: "Masuk",
+    footerText: "Belum punya akun?",
+    footerLinkText: "Daftar",
     footerLinkHref: "/register",
   },
   register: {
-    title: "CREATE ACCOUNT, IT'S FREE!",
-    description: "Enter your email and password to start registration",
-    submitLabel: "Sign Up",
-    footerText: "Already have an account?",
-    footerLinkText: "Go to login",
+    title: "Daftar",
+    description: "Buat akun untuk mulai belajar.",
+    submitLabel: "Daftar",
+    footerText: "Sudah punya akun?",
+    footerLinkText: "Masuk",
     footerLinkHref: "/login",
   },
 } as const;
 
-// ────────────────────────────────────────────
-// AuthForm
-// ────────────────────────────────────────────
+const inputClassName = "h-11 rounded-lg bg-card md:h-10";
+
 export const AuthForm = ({ variant, callbackURL }: AuthFormProps) => {
   const isLogin = variant === "login";
   const config = variantConfig[variant];
@@ -76,11 +65,11 @@ export const AuthForm = ({ variant, callbackURL }: AuthFormProps) => {
   const [loading, setLoading] = useState(false);
 
   const form = useForm<LoginFormValues | RegisterFormValues>({
-    resolver: zodResolver(isLogin ? loginSchema : registerSchema),
+    resolver: zodResolver(isLogin ? loginFormSchema : registerFormSchema),
     defaultValues: {
       email: "",
       password: "",
-      ...(isLogin ? {} : { name: "" }),
+      ...(isLogin ? { remember: true } : { name: "" }),
     },
   });
 
@@ -101,13 +90,12 @@ export const AuthForm = ({ variant, callbackURL }: AuthFormProps) => {
           onRequest: () => setLoading(true),
           onSuccess: () => {
             setLoading(false);
-            appToast.success("Successfully logged in!");
+            toast.success("Berhasil masuk.");
             router.push(safeCallbackUrl);
           },
           onError: (ctx) => {
             setLoading(false);
-            setError(ctx.error.message);
-            appToast.error(`${ctx.error.message}`);
+            setError(mapAuthServerError(ctx.error));
           },
           onSettled: () => setLoading(false),
         },
@@ -125,13 +113,12 @@ export const AuthForm = ({ variant, callbackURL }: AuthFormProps) => {
           onRequest: () => setLoading(true),
           onSuccess: () => {
             setLoading(false);
-            appToast.success("Registration successful! Please login.");
+            toast.success("Akun dibuat. Masuk untuk mulai belajar.");
             router.push("/login");
           },
           onError: (ctx) => {
             setLoading(false);
-            appToast.error(`${ctx.error.message}`);
-            setError(ctx.error.message);
+            setError(mapAuthServerError(ctx.error));
           },
           onSettled: () => setLoading(false),
         },
@@ -140,132 +127,160 @@ export const AuthForm = ({ variant, callbackURL }: AuthFormProps) => {
   };
 
   return (
-    <Card className="w-full max-w-lg border-none shadow-none bg-transparent">
-      <CardHeader>
-        <CardTitle className="text-xl font-bold">{config.title}</CardTitle>
-        <CardDescription>{config.description}</CardDescription>
-      </CardHeader>
+    <div>
+      <h1 className="text-2xl font-semibold tracking-[-0.01em]">
+        {config.title}
+      </h1>
+      <p className="mt-2 text-sm text-muted-foreground">
+        {config.description}
+      </p>
 
-      <CardContent className="space-y-4">
-        {error && (
-          <Alert variant="destructive">
-            <AlertDescription>{error}</AlertDescription>
-          </Alert>
-        )}
+      {error && (
+        <div
+          role="alert"
+          className="mt-6 rounded-xl border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm text-destructive"
+        >
+          {error}
+        </div>
+      )}
 
-        <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-            {/* Name field — register only */}
-            {!isLogin && (
-              <FormField
-                control={form.control}
-                name="name"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Full Name</FormLabel>
-                    <FormControl>
-                      <Input
-                        placeholder="Enter full name"
-                        {...field}
-                        disabled={loading}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            )}
-
-            {/* Email field */}
+      <Form {...form}>
+        <form
+          onSubmit={form.handleSubmit(onSubmit)}
+          className="mt-6 space-y-4"
+          noValidate
+        >
+          {!isLogin && (
             <FormField
               control={form.control}
-              name="email"
+              name="name"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Email Address</FormLabel>
+                  <FormLabel className="text-sm font-medium">Nama</FormLabel>
                   <FormControl>
                     <Input
-                      placeholder="Enter your email address"
                       {...field}
+                      autoComplete="name"
                       disabled={loading}
+                      className={inputClassName}
                     />
                   </FormControl>
-                  <FormMessage />
+                  <FormMessage className="text-[13px]" />
                 </FormItem>
               )}
             />
+          )}
 
-            {/* Password field */}
-            <FormField
-              control={form.control}
-              name="password"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Password</FormLabel>
-                  <FormControl>
-                    <PasswordInput
-                      value={field.value}
-                      onChange={field.onChange}
-                      placeholder="Enter your password"
-                      required
-                      disabled={loading}
-                      {...(!isLogin && { showRules: true, showStrength: true })}
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+          <FormField
+            control={form.control}
+            name="email"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel className="text-sm font-medium">Email</FormLabel>
+                <FormControl>
+                  <Input
+                    {...field}
+                    type="email"
+                    inputMode="email"
+                    autoComplete="email"
+                    disabled={loading}
+                    className={inputClassName}
+                  />
+                </FormControl>
+                <FormMessage className="text-[13px]" />
+              </FormItem>
+            )}
+          />
 
-            {/* Remember me + Forgot password — login only */}
-            {isLogin && (
-              <div className="flex items-center justify-between">
-                <FormField
-                  control={form.control}
-                  name="remember"
-                  render={({ field }) => (
-                    <FormItem className="flex items-center space-y-0 space-x-1">
+          <FormField
+            control={form.control}
+            name="password"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel className="text-sm font-medium">Password</FormLabel>
+                <FormControl>
+                  <PasswordInput
+                    value={field.value}
+                    onChange={field.onChange}
+                    onBlur={field.onBlur}
+                    name={field.name}
+                    autoComplete={
+                      isLogin ? "current-password" : "new-password"
+                    }
+                    required
+                    disabled={loading}
+                    className={inputClassName}
+                  />
+                </FormControl>
+                {!isLogin && (
+                  <FormDescription className="text-[13px]">
+                    Minimal 8 karakter.
+                  </FormDescription>
+                )}
+                <FormMessage className="text-[13px]" />
+              </FormItem>
+            )}
+          />
+
+          {isLogin && (
+            <div className="flex items-center justify-between gap-4">
+              <FormField
+                control={form.control}
+                name="remember"
+                render={({ field }) => (
+                  <FormItem className="space-y-0">
+                    <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm">
                       <FormControl>
                         <input
                           type="checkbox"
                           checked={field.value ?? false}
                           onChange={field.onChange}
-                          className="size-4 rounded border-gray-300 text-primary focus:ring-primary"
+                          onBlur={field.onBlur}
+                          name={field.name}
                           disabled={loading}
+                          className="size-[18px] shrink-0 rounded border-input accent-[var(--primary)]"
                         />
                       </FormControl>
-                      <FormLabel className="text-sm font-normal cursor-pointer">
-                        Remember me
-                      </FormLabel>
-                    </FormItem>
-                  )}
-                />
-
-                <Link
-                  href="/forgot-password"
-                  className="text-sm font-medium text-primary hover:underline"
-                >
-                  Forgot password?
-                </Link>
-              </div>
-            )}
-
-            <Button type="submit" className="w-full" disabled={loading}>
-              {loading ? <Spinner /> : config.submitLabel}
-            </Button>
-
-            <p className="text-sm text-center text-muted-foreground">
-              {config.footerText}{" "}
+                      Ingat saya
+                    </label>
+                  </FormItem>
+                )}
+              />
               <Link
-                href={config.footerLinkHref}
-                className="text-primary cursor-pointer hover:underline"
+                href="/forgot-password"
+                className="flex min-h-11 items-center rounded-md px-1 text-sm font-medium text-primary underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
               >
-                {config.footerLinkText}
+                Lupa password
               </Link>
-            </p>
-          </form>
-        </Form>
-      </CardContent>
-    </Card>
+            </div>
+          )}
+
+          <Button
+            type="submit"
+            disabled={loading}
+            className="h-11 w-full rounded-lg hover:bg-primary-hover md:h-10"
+          >
+            {loading ? (
+              <>
+                <Spinner aria-hidden />
+                Memproses
+              </>
+            ) : (
+              config.submitLabel
+            )}
+          </Button>
+
+          <p className="text-sm text-muted-foreground">
+            {config.footerText}{" "}
+            <Link
+              href={config.footerLinkHref}
+              className="font-medium text-primary underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              {config.footerLinkText}
+            </Link>
+          </p>
+        </form>
+      </Form>
+    </div>
   );
 };

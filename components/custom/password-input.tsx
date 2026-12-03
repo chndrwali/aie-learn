@@ -40,7 +40,7 @@ export const PasswordInput = ({
           value={value}
           onChange={onChange}
           type={show ? "text" : "password"}
-          className={cn(showToggle && "pr-10", className)}
+          className={cn(showToggle && "pr-12", className)}
           onKeyUp={(e) => {
             setCapsLock(e.getModifierState("CapsLock"));
           }}
@@ -50,8 +50,8 @@ export const PasswordInput = ({
           <button
             type="button"
             onClick={() => setShow((p) => !p)}
-            className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
-            aria-label={show ? "Hide password" : "Show password"}
+            className="absolute right-0 top-1/2 flex size-11 -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+            aria-label={show ? "Sembunyikan password" : "Tampilkan password"}
           >
             {show ? (
               <EyeOff className="h-4 w-4" />
@@ -65,21 +65,21 @@ export const PasswordInput = ({
       {capsLock && (
         <div className="flex items-center gap-1 text-xs text-yellow-600">
           <AlertTriangle className="h-3 w-3" />
-          Caps Lock is on
+          Caps Lock aktif
         </div>
       )}
 
       {rules && (
         <ul className="space-y-1">
-          <RuleItem valid={rules.minLength} text="Minimum 8 characters" />
+          <RuleItem valid={rules.minLength} text="Minimal 8 karakter" />
           <RuleItem
             valid={rules.uppercase}
-            text="Contains uppercase letter (A–Z)"
+            text="Ada huruf besar (A–Z)"
           />
-          <RuleItem valid={rules.number} text="Contains number (0–9)" />
+          <RuleItem valid={rules.number} text="Ada angka (0–9)" />
           <RuleItem
             valid={rules.specialChar}
-            text="Contains special character (!@# etc)"
+            text="Ada karakter khusus (!@# dan sejenisnya)"
           />
         </ul>
       )}
@@ -93,7 +93,7 @@ export const PasswordInput = ({
             />
           </div>
           <p className="text-xs text-muted-foreground">
-            Password strength:{" "}
+            Kekuatan password:{" "}
             <span className="font-medium">{strength.label}</span>
           </p>
         </div>

@@ -41,42 +41,4 @@ export const navItems: NavItem[] = [
     shortcut: ["d", "d"],
     items: [],
   },
-  {
-    title: "Inbox",
-    url: "/admin/inbox",
-    icon: "mail",
-    isActive: false,
-    items: [],
-  },
-  {
-    title: "Workspaces",
-    url: "#", // Placeholder as there is no direct link for the parent
-    icon: "workspace",
-    isActive: true,
-    items: [
-      {
-        title: "Portfolio",
-        url: "/admin/portfolio",
-        icon: "layer",
-        shortcut: ["m", "m"],
-      },
-      {
-        title: "Resume",
-        url: "/admin/resume",
-        icon: "profile",
-        shortcut: ["m", "m"],
-      },
-    ],
-  },
-  {
-    title: "Tracker",
-    url: "/admin/tracker",
-    icon: "exclusive",
-    isActive: false,
-    items: [],
-    // Require organization to be active
-    access: { requireOrg: true },
-    // Alternative: require specific permission
-    // access: { requireOrg: true, permission: 'org:teams:view' }
-  },
 ];

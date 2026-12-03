@@ -19,22 +19,24 @@ export type LessonHeaderLesson = {
 export function LessonHeader({ lesson }: { lesson: LessonHeaderLesson }) {
   return (
     <header className="mb-8">
-      <p className="mb-3 font-sans text-sm text-muted-foreground">
-        Fase {lesson.phaseNumber} · {lesson.phaseTitle}
+      <p className="mb-3 font-sans text-sm tabular-nums text-muted-foreground">
+        Fase {lesson.phaseNumber} {lesson.phaseTitle}
       </p>
-      <h1 className="font-sans text-4xl leading-[1.15] font-semibold tracking-[-0.01em]">
+      <h1 className="max-w-[68ch] font-sans text-[28px] leading-[1.15] font-semibold tracking-[-0.01em] sm:text-4xl">
         {lesson.title}
       </h1>
       {lesson.motto ? (
-        <p className="mt-4 font-sans text-lg text-muted-foreground">
+        <p className="mt-4 max-w-[68ch] font-sans text-lg leading-[1.5] text-muted-foreground">
           {lesson.motto}
         </p>
       ) : null}
-      <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 font-sans text-sm">
+      <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 font-sans text-[13px] text-muted-foreground">
         <Badge
           variant="outline"
           className={
-            lesson.type === "BUILD" ? "border-primary text-foreground" : ""
+            lesson.type === "BUILD"
+              ? "rounded-md border-primary text-accent-foreground"
+              : "rounded-md"
           }
         >
           {lesson.type === "BUILD" ? "Praktik" : "Konsep"}
@@ -43,11 +45,11 @@ export function LessonHeader({ lesson }: { lesson: LessonHeaderLesson }) {
           <span>{lesson.languages.join(", ")}</span>
         ) : null}
         {lesson.estimatedMinutes ? (
-          <span>{lesson.estimatedMinutes} menit</span>
+          <span className="tabular-nums">{lesson.estimatedMinutes} menit</span>
         ) : null}
       </div>
       {lesson.prerequisites ? (
-        <p className="mt-4 font-sans text-sm text-muted-foreground">
+        <p className="mt-4 max-w-[68ch] font-sans text-sm text-muted-foreground">
           Prasyarat: {lesson.prerequisites}
         </p>
       ) : null}

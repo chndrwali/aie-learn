@@ -5,6 +5,12 @@ import { PhaseList } from "@/modules/learning/ui/components/phase-list";
 import { RecentActivity } from "@/modules/learning/ui/components/recent-activity";
 import { TotalProgress } from "@/modules/learning/ui/components/total-progress";
 import { HydrateClient, prefetch, trpc } from "@/trpc/server";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Dashboard",
+  description: "Progress belajar dan materi berikutnya di AIE Learn.",
+};
 
 /**
  * Dashboard learner (FR-011, DESIGN.md §4): sapaan, kartu Lanjutkan
@@ -23,8 +29,8 @@ export default async function DashboardPage() {
 
   return (
     <HydrateClient>
-      <div className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-6">
-        <h1 className="font-sans text-2xl font-semibold tracking-tight">
+      <div className="mx-auto w-full max-w-[1200px] px-4 py-8 sm:px-6 lg:px-8">
+        <h1 className="font-sans text-2xl leading-[1.2] font-semibold tracking-[-0.01em] sm:text-[28px]">
           Halo{firstName ? `, ${firstName}` : ""}.
         </h1>
         <div className="mt-6">
@@ -33,20 +39,20 @@ export default async function DashboardPage() {
         <div className="mt-8">
           <TotalProgress />
         </div>
-        <section aria-label="Peta kurikulum" className="mt-8">
-          <h2 className="mb-2 font-sans text-sm font-semibold">
+        <section aria-label="Peta kurikulum" className="mt-10">
+          <h2 className="mb-3 font-sans text-base font-semibold">
             Peta kurikulum
           </h2>
           <DashboardPhaseMap />
         </section>
-        <section aria-label="Semua fase" className="mt-8">
-          <h2 className="mb-2 font-sans text-sm font-semibold">
+        <section aria-label="Semua fase" className="mt-10">
+          <h2 className="mb-3 font-sans text-base font-semibold">
             Semua fase
           </h2>
           <PhaseList />
         </section>
-        <section aria-label="Aktivitas terakhir" className="mt-8">
-          <h2 className="mb-2 font-sans text-sm font-semibold">
+        <section aria-label="Aktivitas terakhir" className="mt-10">
+          <h2 className="mb-3 font-sans text-base font-semibold">
             Aktivitas terakhir
           </h2>
           <RecentActivity />

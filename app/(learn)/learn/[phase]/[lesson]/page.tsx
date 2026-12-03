@@ -3,6 +3,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { AttributionFooter } from "@/modules/learning/ui/components/attribution-footer";
 import { LessonFooterNav } from "@/modules/learning/ui/components/lesson-footer-nav";
 import { LessonHeader } from "@/modules/learning/ui/components/lesson-header";
+import { BookmarkButton } from "@/modules/learning/ui/components/bookmark-button";
+import { LessonNoteEditor } from "@/modules/learning/ui/components/lesson-note-editor";
 import { LessonToc } from "@/modules/learning/ui/components/lesson-toc";
 import { LessonVisitTracker } from "@/modules/learning/ui/components/lesson-visit-tracker";
 import { MarkdownRenderer } from "@/modules/learning/ui/components/markdown-renderer";
@@ -55,7 +57,7 @@ export default async function LessonPage({
           <SyllabusSidebar phaseSlug={phase} currentSlug={lesson.slug} />
         </Suspense>
         <div className="min-w-0 flex-1">
-          <div className="mx-auto max-w-[68ch] px-4 py-8 sm:px-6">
+          <div className="mx-auto w-full max-w-[760px] px-4 py-8 sm:px-6 lg:px-8">
             <LessonHeader
               lesson={{
                 title: lesson.title,
@@ -68,12 +70,16 @@ export default async function LessonPage({
                 phaseTitle: lesson.phaseTitle,
               }}
             />
+            <div className="mb-8 flex flex-wrap gap-3">
+              <BookmarkButton phaseSlug={phase} lessonSlug={lesson.slug} />
+            </div>
             <article
               id="lesson-content"
-              className="font-serif text-[18px] leading-[1.7] break-words"
+              className="min-w-0 font-serif text-[18px] leading-[1.7] break-words [&_.katex-display]:overflow-x-auto [&_.katex-display]:overflow-y-hidden [&_.katex-display]:py-2"
             >
               <MarkdownRenderer content={lesson.contentMd} />
             </article>
+            <LessonNoteEditor phaseSlug={phase} lessonSlug={lesson.slug} />
             <LessonFooterNav
               lessonId={lesson.id}
               phaseSlug={phase}

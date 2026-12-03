@@ -42,7 +42,7 @@ export function MermaidBlock({ code }: { code: string }) {
 
   if (failed) {
     return (
-      <pre className="my-6 overflow-x-auto rounded-lg border bg-muted/40 p-4 font-mono text-sm leading-[1.6]">
+      <pre className="my-6 max-w-full overflow-x-auto rounded-xl border bg-code-background p-4 font-mono text-[13.5px] leading-[1.6]">
         <code>{code}</code>
       </pre>
     );
@@ -53,7 +53,7 @@ export function MermaidBlock({ code }: { code: string }) {
       ref={containerRef}
       role="img"
       aria-label="Diagram"
-      className="my-6 min-h-24 overflow-x-auto rounded-lg border bg-card p-4 [&_svg]:mx-auto [&_svg]:max-w-full"
+      className="my-6 min-h-24 max-w-full overflow-x-auto rounded-xl border bg-card p-4 [&_svg]:mx-auto [&_svg]:h-auto [&_svg]:max-w-none"
     />
   );
 }

@@ -42,7 +42,7 @@ export function LessonToc({ items }: { items: TocHeading[] }) {
                   <a
                     href={`#${item.id}`}
                     aria-current={isActive ? "true" : undefined}
-                    className={`block border-l-2 py-0.5 pr-2 pl-3 font-sans text-sm ${
+                    className={`block border-l-2 py-1 pr-2 pl-3 font-sans text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                       isActive
                         ? "border-primary text-foreground"
                         : "border-transparent text-muted-foreground hover:text-foreground"
