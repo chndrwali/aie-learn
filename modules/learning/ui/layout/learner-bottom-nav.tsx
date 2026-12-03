@@ -10,14 +10,17 @@ import { usePathname } from "next/navigation";
 
 /**
  * Bottom nav mobile (design.md bagian 9): Dashboard, Kurikulum, Cari,
- * Catatan. Tinggi 56px ditambah safe area bawah, target tap penuh satu
- * sel. Profil belum ada halamannya di gelombang ini, jadi tidak tampil.
+ * Profil. Tinggi 56px ditambah safe area bawah, target tap penuh satu
+ * sel. Catatan dan Jalur belajar tetap di sidebar.
  * Tombol Cari membuka dialog SearchCommand yang terpasang di header lewat
  * pintasan keyboard yang sama dengan Cmd+K.
  */
 export default function LearnerBottomNav() {
   const pathname = usePathname();
-  const [dashboard, curriculum, notes] = learnerNavItems;
+  const byUrl = new Map(learnerNavItems.map((item) => [item.url, item]));
+  const dashboard = byUrl.get("/dashboard")!;
+  const curriculum = byUrl.get("/curriculum")!;
+  const profile = byUrl.get("/profile")!;
 
   function openSearch() {
     document.dispatchEvent(
@@ -73,14 +76,14 @@ export default function LearnerBottomNav() {
         </li>
         <li>
           <Link
-            href={notes.url}
+            href={profile.url}
             aria-current={
-              isLearnerNavItemActive(notes.url, pathname) ? "page" : undefined
+              isLearnerNavItemActive(profile.url, pathname) ? "page" : undefined
             }
-            className={linkClassName(notes.url)}
+            className={linkClassName(profile.url)}
           >
-            <notes.icon aria-hidden className="size-5" />
-            {notes.title}
+            <profile.icon aria-hidden className="size-5" />
+            {profile.title}
           </Link>
         </li>
       </ul>

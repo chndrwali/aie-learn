@@ -35,7 +35,7 @@ import { toast } from "sonner";
 
 /**
  * Sidebar learner (design.md bagian 7.1): lebar 260px diatur di
- * learner-layout, nama produk sebagai teks, menu gelombang 1 saja,
+ * learner-layout, nama produk sebagai teks, menu halaman yang sudah ada,
  * ringkasan progres total dari data asli, toggle tema, dan menu akun.
  */
 export default function LearnerSidebar() {

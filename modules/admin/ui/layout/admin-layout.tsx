@@ -8,18 +8,19 @@ export default async function AdminLayout({
 }: {
   children: React.ReactNode;
 }) {
-  // Persisting the sidebar state in the cookie.
   const cookieStore = await cookies();
-  const defaultOpen = cookieStore.get("sidebar_state")?.value === "true";
+  const defaultOpen = cookieStore.get("sidebar_state")?.value !== "false";
   return (
-    <SidebarProvider defaultOpen={defaultOpen}>
+    <SidebarProvider
+      defaultOpen={defaultOpen}
+      style={{ "--sidebar-width": "260px" } as React.CSSProperties}
+    >
       <AppSidebar />
-      {/* fixed overflow container (horizontal scroll) - more info https://github.com/shadcn-ui/ui/issues/5545#issuecomment-2867696778 */}
       <SidebarInset className="min-w-0">
         <Header />
-        {/* page main content */}
-        {children}
-        {/* page main content ends */}
+        <main id="main-content" className="min-w-0 flex-1">
+          {children}
+        </main>
       </SidebarInset>
     </SidebarProvider>
   );

@@ -34,6 +34,8 @@ export const config = {
     "/curriculum/:path*",
     "/learn/:path*",
     "/notes/:path*",
+    "/paths/:path*",
+    "/profile/:path*",
     "/settings/:path*",
   ],
 };

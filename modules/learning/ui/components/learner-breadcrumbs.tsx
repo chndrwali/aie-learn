@@ -71,7 +71,16 @@ function buildCrumbs(pathname: string): Crumb[] {
     ];
   }
 
-  // Rute learner lain (mis. /notes di T13): kapitalisasi segmen.
+  const known: Record<string, string> = {
+    notes: "Catatan",
+    paths: "Jalur belajar",
+    profile: "Profil",
+  };
+  if (known[segments[0]]) {
+    return [{ title: known[segments[0]], link: `/${segments[0]}` }];
+  }
+
+  // Rute learner lain: kapitalisasi segmen.
   return segments.map((segment, index) => ({
     title: prettifySlug(segment),
     link: `/${segments.slice(0, index + 1).join("/")}`,

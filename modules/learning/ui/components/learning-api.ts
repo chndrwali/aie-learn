@@ -16,7 +16,9 @@ import type { LessonStatus } from "./progress-mark";
  * dan input mengikuti kontrak yang disepakati:
  * search.query({ q }), notes.list(), notes.getForLesson(...),
  * notes.upsert(...), notes.delete(...), bookmarks.list(),
- * bookmarks.toggle(...), bookmarks.stateForLesson(...).
+ * bookmarks.toggle(...), bookmarks.stateForLesson(...),
+ * activity.summary(), exercises.listForLesson({ lessonId }),
+ * exercises.setChecked({ lessonId, itemKey, checked }).
  */
 
 type QueryProcedure<Input, Output> = {
@@ -53,6 +55,16 @@ export type LearningApi = {
     list: QueryProcedureNoInput<unknown>;
     toggle: MutationProcedure<LessonRef, unknown>;
     stateForLesson: QueryProcedure<LessonRef, unknown>;
+  };
+  activity: {
+    summary: QueryProcedureNoInput<unknown>;
+  };
+  exercises: {
+    listForLesson: QueryProcedure<{ lessonId: string }, unknown>;
+    setChecked: MutationProcedure<
+      { lessonId: string; itemKey: string; checked: boolean },
+      unknown
+    >;
   };
 };
 
@@ -270,4 +282,89 @@ export function parseBookmarked(value: unknown): boolean {
   if (typeof record.isBookmarked === "boolean") return record.isBookmarked;
   if (typeof record.saved === "boolean") return record.saved;
   return false;
+}
+
+export type ActivityDay = { day: string; count: number };
+
+export type ActivitySummaryData = {
+  hasActivity: boolean;
+  activeToday: boolean;
+  streak: number;
+  totalActiveDays: number;
+  heatmap: ActivityDay[];
+  weekly: {
+    activeDays: number;
+    target: number;
+    days: { day: string; active: boolean; isToday: boolean }[];
+  };
+};
+
+function num(record: Record<string, unknown>, key: string): number {
+  return typeof record[key] === "number" ? record[key] : 0;
+}
+
+/** activity.summary: ringkasan streak, heatmap, dan target mingguan. */
+export function parseActivitySummary(
+  value: unknown,
+): ActivitySummaryData | null {
+  const record = asRecord(value);
+  if (!record) return null;
+  const heatmap: ActivityDay[] = [];
+  for (const item of asArray(record.heatmap)) {
+    const row = asRecord(item);
+    if (!row || typeof row.day !== "string") continue;
+    heatmap.push({ day: row.day, count: num(row, "count") });
+  }
+  const weekly = asRecord(record.weekly);
+  const weeklyDays: ActivitySummaryData["weekly"]["days"] = [];
+  for (const item of asArray(weekly?.days)) {
+    const row = asRecord(item);
+    if (!row || typeof row.day !== "string") continue;
+    weeklyDays.push({
+      day: row.day,
+      active: row.active === true,
+      isToday: row.isToday === true,
+    });
+  }
+  return {
+    hasActivity: record.hasActivity === true,
+    activeToday: record.activeToday === true,
+    streak: num(record, "streak"),
+    totalActiveDays: num(record, "totalActiveDays"),
+    heatmap,
+    weekly: {
+      activeDays: weekly ? num(weekly, "activeDays") : 0,
+      target: weekly ? num(weekly, "target") : 5,
+      days: weeklyDays,
+    },
+  };
+}
+
+export type ExerciseItemData = {
+  itemKey: string;
+  text: string;
+  checked: boolean;
+};
+
+/** exercises.listForLesson: { items, checkedCount, total }. */
+export function parseExercises(value: unknown): {
+  items: ExerciseItemData[];
+  checkedCount: number;
+  total: number;
+} {
+  const record = asRecord(value);
+  const items: ExerciseItemData[] = [];
+  for (const item of asArray(record?.items ?? value)) {
+    const row = asRecord(item);
+    if (!row) continue;
+    const itemKey = str(row, "itemKey");
+    const text = str(row, "text");
+    if (!itemKey || !text) continue;
+    items.push({ itemKey, text, checked: row.checked === true });
+  }
+  return {
+    items,
+    checkedCount: items.filter((item) => item.checked).length,
+    total: items.length,
+  };
 }

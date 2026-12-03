@@ -7,6 +7,8 @@ export const {
   signOut,
   useSession,
   changePassword,
+  updateUser,
+  deleteUser,
   resetPassword,
   requestPasswordReset,
   admin,

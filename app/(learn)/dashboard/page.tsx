@@ -1,4 +1,5 @@
 import { getSession } from "@/hooks/get-session";
+import { ActivityPanel } from "@/modules/learning/ui/components/activity-panel";
 import { ContinueCard } from "@/modules/learning/ui/components/continue-card";
 import { DashboardPhaseMap } from "@/modules/learning/ui/components/dashboard-phase-map";
 import { PhaseList } from "@/modules/learning/ui/components/phase-list";
@@ -38,6 +39,9 @@ export default async function DashboardPage() {
         </div>
         <div className="mt-8">
           <TotalProgress />
+        </div>
+        <div className="mt-8">
+          <ActivityPanel />
         </div>
         <section aria-label="Peta kurikulum" className="mt-10">
           <h2 className="mb-3 font-sans text-base font-semibold">

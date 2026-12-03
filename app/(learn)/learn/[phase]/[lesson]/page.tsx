@@ -4,6 +4,7 @@ import { AttributionFooter } from "@/modules/learning/ui/components/attribution-
 import { LessonFooterNav } from "@/modules/learning/ui/components/lesson-footer-nav";
 import { LessonHeader } from "@/modules/learning/ui/components/lesson-header";
 import { BookmarkButton } from "@/modules/learning/ui/components/bookmark-button";
+import { ExerciseChecklist } from "@/modules/learning/ui/components/exercise-checklist";
 import { LessonNoteEditor } from "@/modules/learning/ui/components/lesson-note-editor";
 import { LessonToc } from "@/modules/learning/ui/components/lesson-toc";
 import { LessonVisitTracker } from "@/modules/learning/ui/components/lesson-visit-tracker";
@@ -79,6 +80,7 @@ export default async function LessonPage({
             >
               <MarkdownRenderer content={lesson.contentMd} />
             </article>
+            <ExerciseChecklist lessonId={lesson.id} />
             <LessonNoteEditor phaseSlug={phase} lessonSlug={lesson.slug} />
             <LessonFooterNav
               lessonId={lesson.id}

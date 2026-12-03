@@ -13,6 +13,14 @@ export const auth = betterAuth({
     provider: "postgresql",
   }),
   trustedOrigins: [config.env.nextPublicUrl],
+  user: {
+    deleteUser: {
+      // Hapus akun dari halaman Profil (gelombang 2). Tanpa
+      // sendDeleteAccountVerification, penghapusan berjalan langsung
+      // setelah password terverifikasi di endpoint delete-user.
+      enabled: true,
+    },
+  },
   secret: config.env.betterAuth.secret,
   baseURL: config.env.betterAuth.url,
   emailAndPassword: {

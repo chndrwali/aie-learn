@@ -6,6 +6,11 @@ import { progressRouter } from "./progress";
 import { searchRouter } from "./search";
 import { notesRouter } from "./notes";
 import { bookmarksRouter } from "./bookmarks";
+import { adminRouter } from "./admin";
+import { exercisesRouter } from "./exercises";
+import { activityRouter } from "./activity";
+import { profileRouter } from "./profile";
+import { pathsRouter } from "./paths";
 
 export const appRouter = createTRPCRouter({
   landing: landingRouter,
@@ -15,6 +20,11 @@ export const appRouter = createTRPCRouter({
   search: searchRouter,
   notes: notesRouter,
   bookmarks: bookmarksRouter,
+  admin: adminRouter,
+  exercises: exercisesRouter,
+  activity: activityRouter,
+  profile: profileRouter,
+  paths: pathsRouter,
   // Portfolio Content Administration
   //   userAdmin: userAdminRouter,
   //   projectAdmin: projectAdminRouter,

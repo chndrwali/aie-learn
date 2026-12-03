@@ -1,4 +1,5 @@
 import prisma from "@/lib/prisma";
+import { wibDayBounds } from "@/modules/learning/lib/activity";
 import {
   computePhaseProgress,
   resolveContinue,
@@ -7,42 +8,72 @@ import { requireActiveLesson } from "./common";
 
 /**
  * progress.visit — upsert, perbarui lastViewedAt. Tidak pernah menurunkan
- * COMPLETED (update hanya menyentuh lastViewedAt, DATABASE.md).
+ * COMPLETED (update hanya menyentuh lastViewedAt, DATABASE.md). Log
+ * LearningActivity VIEWED maksimal satu per user dan materi per hari WIB.
  */
 export async function visit(userId: string, lessonId: string) {
   await requireActiveLesson(lessonId);
-  const row = await prisma.lessonProgress.upsert({
-    where: { userId_lessonId: { userId, lessonId } },
-    create: { userId, lessonId },
-    update: { lastViewedAt: new Date() },
+  const now = new Date();
+  const { start, end } = wibDayBounds(now);
+  const row = await prisma.$transaction(async (tx) => {
+    const progress = await tx.lessonProgress.upsert({
+      where: { userId_lessonId: { userId, lessonId } },
+      create: { userId, lessonId },
+      update: { lastViewedAt: now },
+    });
+    const loggedToday = await tx.learningActivity.findFirst({
+      where: {
+        userId,
+        lessonId,
+        type: "VIEWED",
+        createdAt: { gte: start, lt: end },
+      },
+      select: { id: true },
+    });
+    if (!loggedToday) {
+      await tx.learningActivity.create({
+        data: { userId, lessonId, type: "VIEWED", createdAt: now },
+      });
+    }
+    return progress;
   });
   return { status: row.status };
 }
 
 /**
  * progress.markComplete — upsert COMPLETED. completedAt tetap jika sudah
- * selesai (idempotent, DATABASE.md).
+ * selesai (idempotent, DATABASE.md). Log LearningActivity COMPLETED
+ * hanya saat beralih ke selesai, bukan pada klik berulang.
  */
 export async function markComplete(userId: string, lessonId: string) {
   await requireActiveLesson(lessonId);
-  const existing = await prisma.lessonProgress.findUnique({
-    where: { userId_lessonId: { userId, lessonId } },
-    select: { status: true, completedAt: true },
-  });
-  const row = await prisma.lessonProgress.upsert({
-    where: { userId_lessonId: { userId, lessonId } },
-    create: {
-      userId,
-      lessonId,
-      status: "COMPLETED",
-      completedAt: new Date(),
-    },
-    update: {
-      status: "COMPLETED",
-      lastViewedAt: new Date(),
-      completedAt:
-        existing?.status === "COMPLETED" ? existing.completedAt : new Date(),
-    },
+  const now = new Date();
+  const row = await prisma.$transaction(async (tx) => {
+    const existing = await tx.lessonProgress.findUnique({
+      where: { userId_lessonId: { userId, lessonId } },
+      select: { status: true, completedAt: true },
+    });
+    const progress = await tx.lessonProgress.upsert({
+      where: { userId_lessonId: { userId, lessonId } },
+      create: {
+        userId,
+        lessonId,
+        status: "COMPLETED",
+        completedAt: now,
+      },
+      update: {
+        status: "COMPLETED",
+        lastViewedAt: now,
+        completedAt:
+          existing?.status === "COMPLETED" ? existing.completedAt : now,
+      },
+    });
+    if (existing?.status !== "COMPLETED") {
+      await tx.learningActivity.create({
+        data: { userId, lessonId, type: "COMPLETED", createdAt: now },
+      });
+    }
+    return progress;
   });
   return { status: row.status, completedAt: row.completedAt };
 }

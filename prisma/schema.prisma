@@ -29,6 +29,8 @@ model User {
   lessonProgress LessonProgress[]
   notes          Note[]
   bookmarks      Bookmark[]
+  activities     LearningActivity[]
+  exerciseChecks ExerciseCheck[]
 
   role       String?
   banned     Boolean?  @default(false)
@@ -157,6 +159,8 @@ model Lesson {
   progress         LessonProgress[]
   notes            Note[]
   bookmarks        Bookmark[]
+  activities       LearningActivity[]
+  exerciseChecks   ExerciseCheck[]
   createdAt        DateTime    @default(now())
   updatedAt        DateTime    @updatedAt
 
@@ -223,4 +227,36 @@ model ContentSync {
 
   @@index([createdAt(sort: Desc)])
   @@map("content_sync")
+}
+// Log aktivitas belajar: baris tidak dihapus saat progress dibatalkan,
+// jadi streak dan heatmap tidak berubah karena undo.
+model LearningActivity {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lessonId  String?
+  lesson    Lesson?  @relation(fields: [lessonId], references: [id], onDelete: SetNull)
+  type      String // VIEWED | COMPLETED | EXERCISE
+  createdAt DateTime @default(now())
+
+  @@index([userId, createdAt(sort: Desc)])
+  @@map("learning_activity")
+}
+
+// Centang latihan per materi. itemKey = hash teks item + urutan, stabil
+// selama teks latihan tidak berubah di content:sync.
+model ExerciseCheck {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lessonId  String
+  lesson    Lesson   @relation(fields: [lessonId], references: [id], onDelete: Restrict)
+  itemKey   String
+  checked   Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, lessonId, itemKey])
+  @@index([userId, lessonId])
+  @@map("exercise_check")
 }

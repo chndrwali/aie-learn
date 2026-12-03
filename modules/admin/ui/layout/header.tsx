@@ -1,28 +1,47 @@
 "use client";
 
-import { SidebarTrigger } from "@/components/ui/sidebar";
-import { Separator } from "@/components/ui/separator";
-import { Breadcrumbs } from "@/modules/admin/ui/components/breadcrumbs";
 import { ThemeModeToggle } from "@/components/custom/theme-mode-toggle";
-import { SearchInput } from "@/modules/admin/ui/components/search-input";
-import { NotificationDropdown } from "@/modules/admin/ui/components/notification-dropdown";
+import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from "@/components/ui/breadcrumb";
+import { SidebarTrigger } from "@/components/ui/sidebar";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+
+const PAGE_TITLES: Record<string, string> = {
+  "/admin/dashboard": "Ringkasan",
+  "/admin/content": "Konten",
+  "/admin/users": "Pengguna",
+};
 
 export default function Header() {
-  return (
-    <header className="sticky top-4 z-50 mx-4 mt-4 flex h-16 shrink-0 items-center justify-between gap-2 rounded-xl border bg-background/95 px-6 shadow-md backdrop-blur supports-backdrop-filter:bg-background/60 transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12">
-      <div className="flex items-center gap-2">
-        <SidebarTrigger className="-ml-1" />
-        <Separator orientation="vertical" className="mr-2 h-4" />
-        <Breadcrumbs />
-      </div>
+  const pathname = usePathname();
+  const title = PAGE_TITLES[pathname] ?? "Admin";
 
-      <div className="flex items-center gap-2">
-        <div className="hidden md:flex">
-          <SearchInput />
-        </div>
-        <NotificationDropdown />
-        <ThemeModeToggle />
+  return (
+    <header className="flex h-14 shrink-0 items-center justify-between gap-2 border-b border-border bg-background px-4 sm:px-6">
+      <div className="flex min-w-0 items-center gap-2">
+        <SidebarTrigger className="-ml-1" />
+        <Breadcrumb>
+          <BreadcrumbList>
+            <BreadcrumbItem className="hidden sm:block">
+              <BreadcrumbLink asChild>
+                <Link href="/admin/dashboard">Admin</Link>
+              </BreadcrumbLink>
+            </BreadcrumbItem>
+            <BreadcrumbSeparator className="hidden sm:block" />
+            <BreadcrumbItem>
+              <BreadcrumbPage>{title}</BreadcrumbPage>
+            </BreadcrumbItem>
+          </BreadcrumbList>
+        </Breadcrumb>
       </div>
+      <ThemeModeToggle />
     </header>
   );
 }
